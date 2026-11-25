@@ -58,8 +58,8 @@ function createSuperTriangle(points) {
     // }
     minX = 0;
     minY = 0;
-    maxX = canvas.width;
-    maxY = canvas.height;
+    maxX = canvas.width - 1;
+    maxY = canvas.height - 1;
 
     const dx = (maxX - minX) * 10;
     const dy = (maxY - minY) * 10;

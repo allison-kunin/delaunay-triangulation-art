@@ -65,8 +65,8 @@ function generateRandomPoints() {
     ctx.fillStyle = document.getElementById("lineColor").value;
     ctx.beginPath();
     for (let i = 0; i < numPoints; i++) {
-        const x = Math.floor(Math.random() * (width + 1));
-        const y = Math.floor(Math.random() * (height + 1));
+        const x = Math.floor(Math.random() * (width));
+        const y = Math.floor(Math.random() * (height));
         points.add(new Point(x, y));
         ctx.moveTo(x, y);
         ctx.arc(x, y, 2, 0, 2 * Math.PI);
@@ -76,13 +76,13 @@ function generateRandomPoints() {
 
 function createDelaunayTriangulation() {
     // add points around the canvas border to make the convex hull = the canvas border
-    for (let x = 0; x <= canvas.width; x += canvas.width / 10) {
+    for (let x = 0; x < canvas.width; x += (canvas.width-1) / 10) {
         points.add(new Point(Math.round(x), 0));
-        points.add(new Point(Math.round(x), canvas.height));
+        points.add(new Point(Math.round(x), (canvas.height-1)));
     }
-    for (let y = 0; y <= canvas.height; y += canvas.height / 10) {
+    for (let y = (canvas.height-1) / 10; y <= canvas.height - (canvas.height-1) / 10; y += (canvas.height-1) / 10) {
         points.add(new Point(0, Math.round(y)));
-        points.add(new Point(canvas.width, Math.round(y)));
+        points.add(new Point((canvas.width-1), Math.round(y)));
     }
 
     // console.log("points: ", points);

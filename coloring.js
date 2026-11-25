@@ -30,7 +30,7 @@ function colorTriangles(context, triangles) {
         // console.log(minx, maxy, width, height);
         var imageData = null;
         try {
-            imageData = context.getImageData(minx, maxy, width, height, {
+            imageData = context.getImageData(minx, miny, width, height, {
                 willReadFrequently: true,
             });
         } catch (IndexSizeError) {
