@@ -23,13 +23,34 @@
             <main class="main">
                 <h2>Project Overview</h2>
                 <p>This project involves the use of Delaunay triangulations to make digital art. On the demo page, upload an image, add points onto the image, and watch digital art be created from the image by overlaying a Delaunay triangulation and filling in the triangles with colors from the image. Learn more about Delaunay triangulations and the underlying algorithm used for this project below.</p>
+                <p>Try the <a href="demo.html">demo</a>!</p>
 
                 <h2>Delaunay Triangulations</h2>
-                <p>A triangulation is a set of triangles whose vertices are an input set of points. A Delaunay triangulation, developed by Boris Delaunay in 1934, is a specific type of triangulation where the circumcircle of each triangle contains only the vertices of that triangle and no other vertices in the given set of points. Delaunay triangulations have some other special properties as well.For one, they are unique, meaning there is only ever one Delaunay triangulation for a given set of points. Also, the outer edges of a Delaunay triangulation make up the convex hull of the input points. Delaunay triangulations also maximize the internal angles of the triangles, which avoids sharp angles and long, slim triangles. This makes the triangulation look more uniform.</p>
+                <p>A triangulation is a set of triangles whose vertices are an input set of points. A Delaunay triangulation, developed by Boris Delaunay in 1934, is a specific type of triangulation where the circumcircle of each triangle contains only the vertices of that triangle and no other vertices in the given set of points. Delaunay triangulations have some other special properties as well. For one, they are unique, meaning there is only ever one Delaunay triangulation for a given set of points. Also, the outer edges of a Delaunay triangulation make up the convex hull of the input points. Delaunay triangulations also maximize the internal angles of the triangles, which avoids sharp angles and long, slim triangles. This makes the triangulation look more uniform.</p>
                 <p>Delaunay triangulations have many applications, including terrain and object surface modeling, point density calculations, and path planning. Delaunay triangulations are also heavily related to Voronoi diagrams (Voronoi diagrams are created using the circumcenter of the triangles in a Delaunay triangulation), which have applications in biology, computer graphics, robotics, chemistry, and more.</p>
 
-                <!-- <h2>Underlying Algorithm</h2>
-                <p>This project uses a _______ algorithm to find the Delaunay triangulation of the input points.</p> -->
+                <h3 id="underlying-algorithm">Underlying Algorithm</h3>
+                <p>This project uses the Bowyer-Watson algorithm to find the Delaunay triangulation of the input points. This is an icremental algorithm that takes a list of points and adds them one-by-one into the triangulation. The pseudocode for this algorithm is as follows:</p>
+                <ol type="I">
+                    <li>Create a super triangle that encompasses every input point and add this super triangle to the triangles list.</li>
+                    <li>For each input point p:</li>
+                    <ol type="i">
+                        <li>For each triangle t in the triangles list:</li>
+                        <ol type="a">
+                            <li>Check if the circumcircle of the triangle t contains the point p.</li>
+                            <ul>
+                                <li>If it does, remove that triangle from the triangles list, and add each edge of the triangle t to the edge list.</li>
+                            </ul>
+                        </ol>
+                        <li>Remove duplicate edges from the edge list.</li>
+                        <li>For each edge e in the edge list:</li>
+                        <ol type="a">
+                            <li>Create a new triangle from the endpoints of the edge e and the point p and add the triangle to the triangle list.</li>
+                        </ol>
+                    </ol>
+                    <li>Remove any triangles that contain an edge of the super triangle from the triangle list.</li>
+                    <li>Return the triangle list.</li>
+                </ol>
 
                 <h2>References</h2>
                 <p>Overview on Delaunay Triangulations</p>
