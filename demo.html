@@ -26,48 +26,77 @@
 
             <main class="main">
                 <div>
-                    <button class="fileButton" onclick="document.getElementById('imageLoader').click()">Upload image</button>
+                    <button class="file-button" onclick="document.getElementById('imageLoader').click()">Upload image</button>
                     <input style="display: none" type="file" id="imageLoader" name="imageLoader" accept="image/*"/>
                 </div>
                 <canvas id="imageCanvas"></canvas>
-                <div class="rangeSlider">
-                    <input type="range" min="10" max="1000" 
-                        value="500" class="myslider" 
-                        id="pointSlider" name="pointSlider">
-                    <label for="pointSlider" id="numPointsValue"></label>
-                </div>
                 
-                <script>
-                    let pointSlider = document.getElementById("pointSlider");
-                    let numPointsValue = document.getElementById("numPointsValue");
-                    numPointsValue.innerHTML = pointSlider.value;
-
-                    pointSlider.oninput = function () {
-                        numPointsValue.innerHTML = this.value;
-                    }
-                </script>
 
                 <div>
-                    <button class="inlineButton" id="generatePointsButton" onclick="generateRandomPoints()">Generate Points</button>
                     <button class="inlineButton" id="triangulateButton" onclick="createDelaunayTriangulation()">Create Triangulation</button>
                     <button class="inlineButton" id="clearButton" onclick="clearCanvas()">Clear Canvas</button>
 
                 </div>
 
-                <div>
-                <input type="color" id="lineColor" name="lineColor" value="#000000" oninput="updateLineColor()" />
-                <label for="lineColor">Line Color</label>
+                <div class="simple-box">
+                    <span class="box-title"> Points </span>
+
+                    <div>
+                        <button class="button" id="generatePointsButton" onclick="generateRandomPoints()">Generate Points</button>
+                    </div>
+                
+                    <div class="slider">
+                        <label class="small-label">Number of Points</label>
+                        <input type="range" min="10" max="1000" 
+                            value="500" class="myslider" 
+                            id="pointSlider" name="pointSlider">
+                        <label for="pointSlider" class="slider-label" id="numPointsValue"></label>
+                    </div>
+                    
+                    <script>
+                        let pointSlider = document.getElementById("pointSlider");
+                        let numPointsValue = document.getElementById("numPointsValue");
+                        numPointsValue.innerHTML = pointSlider.value;
+
+                        pointSlider.oninput = function () {
+                            numPointsValue.innerHTML = this.value;
+                        }
+                    </script>
                 </div>
 
-                <div>
-                    <input type="checkbox" id="showAnimationCheckbox" name="showAnimationCheckbox" unchecked>
-                    <label for="showAnimationCheckbox">Show Algorithm</label>
-                    <div class="animationSlider">
-                        <input type="range" min="0" max="1000" 
-                            value="00" class="myslider" 
-                            id="animationSpeedSlider" name="animationSpeedSlider">
-                        <label for="animationSpeedSlider" id="animationSpeedValue">Animation Speed</label>
+                <div class="simple-box">
+                    <span class="box-title"> Color </span>
+                    <input type="color" id="lineColor" name="lineColor" value="#000000" oninput="updateLineColor()" />
+                    <label for="lineColor">Line Color</label>
+                </div>
+
+                <div class="simple-box">
+                    <span class="box-title"> Algorithm Animation </span>
+                    <div>
+                        <input type="checkbox" id="showAnimationCheckbox" name="showAnimationCheckbox" unchecked>
+                        <label for="showAnimationCheckbox">Show Algorithm</label>
+                        <div class="slider">
+                            <label class="small-label">Algorithm Speed</label>
+                            <input type="range" min="0" max="1000" 
+                                value="00" class="myslider" 
+                                id="animationSpeedSlider" name="animationSpeedSlider">
+                        </div>
+                        <div class="slider-label">
+                                <label for="animationSpeedSlider" class="left-slider-label" id="animationSpeedValue">Fast</label>
+                                <label for="animationSpeedSlider" class="right-slider-label" id="animationSpeedValue">Slow</label>
+                        </div>
                     </div>
+                    <script>
+                        const showAlgorithm = document.getElementById("showAnimationCheckbox");
+                        const animationSpeed = document.getElementById("animationSpeedSlider");
+
+                        function updateSpeedSlider() {
+                            animationSpeed.disabled = !showAlgorithm.checked;
+                        }
+
+                        showAlgorithm.addEventListener("change", updateSpeedSlider);
+                        updateSpeedSlider();
+                    </script>
                 </div>
                 
             </main>
