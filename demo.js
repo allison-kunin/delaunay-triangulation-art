@@ -20,6 +20,8 @@ function init(){
     ctx = canvas.getContext('2d'); 
     imageLoader.addEventListener('change', handleImage, false);
     canvas.addEventListener('click', handlePointClick, false);
+    download = document.getElementById('downloadButton');
+    download.addEventListener('click', handleDownload, false);
 }
 
 function handlePointClick(event) {
@@ -58,6 +60,17 @@ function handleImage(e){
         image.src = event.target.result;
     }
     reader.readAsDataURL(e.target.files[0]);     
+}
+
+function handleDownload() {
+    // Convert to data URL
+    let canvasUrl = canvas.toDataURL();
+    // Create anchor and set the href value to data URL
+    const createEl = document.createElement('a');
+    createEl.href = canvasUrl;
+    createEl.download = "delaunay-triangulation-image";
+    createEl.click();
+    createEl.remove();
 }
 
 function clearCanvasAndRedrawImage() {
