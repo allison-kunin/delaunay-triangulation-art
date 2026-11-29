@@ -26,7 +26,7 @@
 
             <main class="main">
                 <div>
-                    <button class="file-button" onclick="document.getElementById('imageLoader').click()">Upload image</button>
+                    <button class="file-button" onclick="document.getElementById('imageLoader').click()">Upload Image</button>
                     <input style="display: none" type="file" id="imageLoader" name="imageLoader" accept="image/*"/>
                 </div>
                 <canvas id="imageCanvas"></canvas>
@@ -98,6 +98,25 @@
                         updateSpeedSlider();
                     </script>
                 </div>
+
+                <h2>Instructions</h2>
+
+                <h4>The Basics</h4>
+                <p>To use this demo, upload an image, add points to your image, and then click 'Create Triangulation'. To start over, either upload a new image, or click 'Clear Canvas'.</p>
+
+                <h4>Uploading an Image</h4>
+                <p>Upload an image from your computer using the 'Upload Image' button at the top of the page. Your image will appear on the canvas. Note that large images may be resized to better fit the screen, but the aspect ratio will be preserved. Once your image is uploaded, you can add points to the image to create your Delaunay Triangulation artwork.</p>
+
+                <h4>Points</h4>
+                <p>There are a couple ways to add points to your image for your triangulation. In the 'Points' menu, click 'Generate Points' to randomly generate points around your image. Use the 'Number of Points' slider to choose how many points to randomly generate.</p>
+                <p>You can also click on the image to add your own points. If you already have a triangulation made and want to manually add more points, click where you want to add points and then clikc 'Create Triangulation' to update the triangulation with the new points.</p>
+                <p>Border points will automatically be added around the image, including the 4 corners. These points are evenly spaced with about 10 per border.</p>
+
+                <h4>Color</h4>
+                <p>Use the color picker at any time to change the color of the points/edges of the triangulation.</p>
+
+                <h4>Algorithm Animation</h4>
+                <p>If you want to see the algorithm in action, check the 'Show Algorithm' checkbox to see the algorithm animated as the triangulation is created. This site uses the Bowyer-Watson algorithm to create the Delaunay Triangulation. See the homepage for more information on how this algorithm works. The coloring of the triangles is done by averaging the red, green, and blue values for each pixel that falls within the triangle. The resulting average red, average blue, and average green values are used to color the entire triangle.</p>
                 
             </main>
         </div>
