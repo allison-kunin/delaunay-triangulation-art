@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="animation.js"></script>
     <script src="delaunay.js"></script>
     <script src="demo.js"></script>
     <script src="coloring.js"></script>
@@ -56,6 +57,17 @@
                 <div>
                 <input type="color" id="lineColor" name="lineColor" value="#000000" oninput="updateLineColor()" />
                 <label for="lineColor">Line Color</label>
+                </div>
+
+                <div>
+                    <input type="checkbox" id="showAnimationCheckbox" name="showAnimationCheckbox" unchecked>
+                    <label for="showAnimationCheckbox">Show Algorithm</label>
+                    <div class="animationSlider">
+                        <input type="range" min="0" max="1000" 
+                            value="00" class="myslider" 
+                            id="animationSpeedSlider" name="animationSpeedSlider">
+                        <label for="animationSpeedSlider" id="animationSpeedValue">Animation Speed</label>
+                    </div>
                 </div>
                 
             </main>

@@ -44,18 +44,7 @@ function inCircumcircle(point, circumcircle) {
     return distance <= circumcircle.radius;
 }
 
-function createSuperTriangle(points) {
-    // var minX = points[0].x;
-    // var minY = points[0].y;
-    // var maxX = points[0].x;
-    // var maxY = points[0].y;
-
-    // for (var i = 1; i < points.length; i++) {
-    //     minX = Math.min(minX, points[i].x);
-    //     minY = Math.min(minY, points[i].y);
-    //     maxX = Math.max(maxX, points[i].x);
-    //     maxY = Math.max(maxY, points[i].y);
-    // }
+function createSuperTriangle() {
     minX = 0;
     minY = 0;
     maxX = canvas.width - 1;
@@ -71,50 +60,25 @@ function createSuperTriangle(points) {
     return superTriangle;
 }
 
-function triangulate(points) {
-    var superTriangle = createSuperTriangle(points);
-    var triangles = [superTriangle];
+let animationSteps = [];
+let currentStep = 0;
+let triangles = [];
+let currentPoint = null;
+
+async function triangulate(points, ctx) {
+    animationSteps = [];
+    currentStep = 0;
+    clearAnimation();
+    var superTriangle = createSuperTriangle();
+    triangles = [superTriangle];
+
+    points = shuffle(points);
 
     points.forEach(function(point) {
-        var edges = [];
-
-        // remove triangles whose circumcircle contains the point
-        var filteredTriangles = [];
-        for (var i = 0; i < triangles.length; i++) {
-            if (inCircumcircle(point, triangles[i].circumcircle)) {
-                edges.push(new Edge(triangles[i].point1, triangles[i].point2));
-                edges.push(new Edge(triangles[i].point2, triangles[i].point3));
-                edges.push(new Edge(triangles[i].point3, triangles[i].point1));
-                // triangles.splice(i, 1);
-            }
-            else {
-                filteredTriangles.push(triangles[i]);
-            }
-        }
-        triangles = filteredTriangles;
-
-        // remove duplicate edges
-        filteredEdges = [];
-        for (var i = 0; i < edges.length; i++) {
-            var isUnique = true;
-            for (var j = 0; j < edges.length; j++) {
-                if (i == j) continue;
-                if (edges[i].equals(edges[j])) {
-                    isUnique = false;
-                    break;
-                }
-            }
-            if (isUnique) {
-                filteredEdges.push(edges[i]);
-            }
-        }
-        edges = filteredEdges;
-
-        // add in new triangles
-        edges.forEach(function(edge) {
-            triangles.push(new Triangle(edge.point1, edge.point2, point));
-        });
+        generateAnimationSteps(point);
     });
+
+    await playAnimation(ctx);
 
     // remove super triangle edges
     triangles = triangles.filter(function(triangle) {
@@ -122,6 +86,82 @@ function triangulate(points) {
             || triangle.point2 == superTriangle.point1 || triangle.point2 == superTriangle.point2 || triangle.point2 == superTriangle.point3
             || triangle.point3 == superTriangle.point1 || triangle.point3 == superTriangle.point2 || triangle.point3 == superTriangle.point3);
     });
+}
+        
+function generateAnimationSteps(point) {
+    animationSteps.push({
+        type: "addPoint",
+        point: point
+    });
+    var edges = [];
 
-    return triangles;
+    // remove triangles whose circumcircle contains the point
+    var filteredTriangles = [];
+    for (var i = 0; i < triangles.length; i++) {
+
+        if (inCircumcircle(point, triangles[i].circumcircle)) {
+            animationSteps.push({
+            type: "showCircumcircle",
+            triangle: triangles[i],
+            point: point
+            });
+            animationSteps.push({
+                type: "highlightBadTriangle",
+                triangle: triangles[i],
+                point: point
+            })
+            animationSteps.push({
+                type: "removeBadTriangle",
+                triangle: triangles[i]
+            })
+            edges.push(new Edge(triangles[i].point1, triangles[i].point2));
+            edges.push(new Edge(triangles[i].point2, triangles[i].point3));
+            edges.push(new Edge(triangles[i].point3, triangles[i].point1));
+        }
+        else {
+            filteredTriangles.push(triangles[i]);
+        }
+    }
+    triangles = filteredTriangles;
+
+    // remove duplicate edges
+    filteredEdges = [];
+    for (var i = 0; i < edges.length; i++) {
+        var isUnique = true;
+        for (var j = 0; j < edges.length; j++) {
+            if (i == j) continue;
+            if (edges[i].equals(edges[j])) {
+                isUnique = false;
+                break;
+            }
+        }
+        if (isUnique) {
+            filteredEdges.push(edges[i]);
+            animationSteps.push({
+                type: "showEdge",
+                edge: edges[i]
+            })
+        }
+    }
+    edges = filteredEdges;
+
+    // add in new triangles
+    edges.forEach(function(edge) {
+        newTriangle = new Triangle(edge.point1, edge.point2, point);
+        triangles.push(newTriangle);
+        animationSteps.push({
+            type: "addNewTriangle",
+            triangle: newTriangle
+        })
+    });
+}
+
+function shuffle(array) {
+  const copy = [...array]; 
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+
+  return copy;
 }

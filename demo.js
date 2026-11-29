@@ -1,4 +1,6 @@
 // global variables
+var MAX_WIDTH = 1000;
+var MAX_HEIGHT = 1000;
 var imageLoader;    // uploaded image file
 var image;          // image object
 var canvas;         // canvas for image
@@ -7,7 +9,6 @@ var ctx;            // canvas context
 
 var triangulationMade = false;
 var points = new Set(); // points in the triangulation
-var triangles = []; // triangles in the triangulation
 
 // wait for window to load before starting script
 window.onload = init;
@@ -22,12 +23,20 @@ function init(){
 
 function handleImage(e){
     var reader = new FileReader();
+    clearCanvas();
     reader.onload = function(event){
         image = new Image();
         image.onload = function(){
-            canvas.width = image.width;
-            canvas.height = image.height;
-            ctx.drawImage(image,0,0);
+            const scale = Math.min(
+                MAX_WIDTH / image.width,
+                MAX_HEIGHT / image.height,
+                1
+            );
+            const width = Math.round(image.width * scale);
+            const height = Math.round(image.height * scale);
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(image, 0, 0, width, height);
         }
         image.src = event.target.result;
     }
@@ -37,7 +46,7 @@ function handleImage(e){
 function clearCanvasAndRedrawImage() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (image != null) {
-        ctx.drawImage(image, 0, 0);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     }
 }
 
@@ -46,6 +55,7 @@ function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     points = new Set();
     triangulationMade = false;
+    clearAnimation();
 }
 
 function generateRandomPoints() {
@@ -84,12 +94,15 @@ function createDelaunayTriangulation() {
         points.add(new Point(0, Math.round(y)));
         points.add(new Point((canvas.width-1), Math.round(y)));
     }
+    
+    runSequence();
+}
 
-    // console.log("points: ", points);
-
+async function runSequence() {
     // create triangulation and draw it
-    triangles = triangulate(points);
-    triangles = colorTriangles(ctx, triangles);
+    await triangulate(points, ctx);
+    console.log("coloring triangles...");
+    colorTriangles(ctx, triangles);
     triangulationMade = true;
 }
 
