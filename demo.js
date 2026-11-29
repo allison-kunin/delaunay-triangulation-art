@@ -88,6 +88,15 @@ function clearCanvas() {
     clearAnimation();
 }
 
+function clearArtwork() {
+    // clear Canvas and redraw image
+    clearCanvasAndRedrawImage();
+    // but also need to reset triangulation
+    points = new Set();
+    triangulationMade = false;
+    clearAnimation();
+}
+
 function generateRandomPoints() {
     // start by clearing the canvas (and redraw image)
     clearCanvasAndRedrawImage();
