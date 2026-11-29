@@ -19,6 +19,23 @@ function init(){
     canvas = document.getElementById('imageCanvas');
     ctx = canvas.getContext('2d'); 
     imageLoader.addEventListener('change', handleImage, false);
+    canvas.addEventListener('click', handlePointClick, false);
+}
+
+function handlePointClick(event) {
+      const rect = canvas.getBoundingClientRect();
+
+      const x = Math.floor(event.clientX - rect.left);
+      const y = Math.floor(event.clientY - rect.top);
+      // console.log("clicked at: ", x, y);
+
+      points.add(new Point(x, y));
+      ctx.fillStyle = document.getElementById("lineColor").value;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, 2, 0, 2 * Math.PI);
+      ctx.fill();
+      triangulationMade = false;
 }
 
 function handleImage(e){
@@ -84,23 +101,29 @@ function generateRandomPoints() {
     }
 }
 
+let borderPoints = new Set();
+
 function createDelaunayTriangulation() {
     // add points around the canvas border to make the convex hull = the canvas border
-    for (let x = 0; x < canvas.width; x += (canvas.width-1) / 10) {
-        points.add(new Point(Math.round(x), 0));
-        points.add(new Point(Math.round(x), (canvas.height-1)));
-    }
-    for (let y = (canvas.height-1) / 10; y <= canvas.height - (canvas.height-1) / 10; y += (canvas.height-1) / 10) {
-        points.add(new Point(0, Math.round(y)));
-        points.add(new Point((canvas.width-1), Math.round(y)));
+    if (!triangulationMade) {
+        borderPoints = new Set();
+        for (let x = 0; x < canvas.width; x += (canvas.width-1) / 10) {
+            borderPoints.add(new Point(Math.round(x), 0));
+            borderPoints.add(new Point(Math.round(x), (canvas.height-1)));
+        }
+        for (let y = (canvas.height-1) / 10; y <= canvas.height - (canvas.height-1) / 10; y += (canvas.height-1) / 10) {
+            borderPoints.add(new Point(0, Math.round(y)));
+            borderPoints.add(new Point((canvas.width-1), Math.round(y)));
+        }
     }
     
+    clearCanvasAndRedrawImage();
     runSequence();
 }
 
 async function runSequence() {
     // create triangulation and draw it
-    await triangulate(points, ctx);
+    await triangulate([...points, ...borderPoints], ctx);
     console.log("coloring triangles...");
     colorTriangles(ctx, triangles);
     triangulationMade = true;
