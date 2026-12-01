@@ -146,7 +146,6 @@ function createDelaunayTriangulation() {
 async function runSequence() {
     // create triangulation and draw it
     await triangulate([...points, ...borderPoints], ctx);
-    console.log("coloring triangles...");
     colorTriangles(ctx, triangles);
     triangulationMade = true;
 }
