@@ -63,9 +63,8 @@ function createSuperTriangle() {
 let animationSteps = [];
 let currentStep = 0;
 let triangles = [];
-let currentPoint = null;
 
-async function triangulate(points, ctx) {
+async function triangulate(points, ctx, startPaused = false) {
     animationSteps = [];
     currentStep = 0;
     clearAnimation();
@@ -78,7 +77,7 @@ async function triangulate(points, ctx) {
         generateAnimationSteps(point);
     });
 
-    await playAnimation(ctx);
+    await playAnimation(ctx, startPaused);
 
     // remove super triangle edges
     triangles = triangles.filter(function(triangle) {

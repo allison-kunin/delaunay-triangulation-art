@@ -125,7 +125,7 @@ function generateRandomPoints() {
 
 let borderPoints = new Set();
 
-function createDelaunayTriangulation() {
+async function createDelaunayTriangulation(startPaused = false) {
     // add points around the canvas border to make the convex hull = the canvas border
     if (!triangulationMade) {
         borderPoints = new Set();
@@ -140,12 +140,12 @@ function createDelaunayTriangulation() {
     }
     
     clearCanvasAndRedrawImage();
-    runSequence();
+    await runSequence(startPaused);
 }
 
-async function runSequence() {
+async function runSequence(startPaused = false) {
     // create triangulation and draw it
-    await triangulate([...points, ...borderPoints], ctx);
+    await triangulate([...points, ...borderPoints], ctx, startPaused);
     colorTriangles(ctx, triangles);
     triangulationMade = true;
 }

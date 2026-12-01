@@ -86,6 +86,23 @@
                                 <label for="animationSpeedSlider" class="left-slider-label" id="animationSpeedValue">Fast</label>
                                 <label for="animationSpeedSlider" class="right-slider-label" id="animationSpeedValue">Slow</label>
                         </div>
+                        <div>
+                            <button
+                                type="button" class="iconButton" aria-label="Play"
+                                id="playPauseButton"
+                                onclick="toggleAnimationPlayback()">
+                                &#x23EF;&#xFE0E;
+                            </button>
+
+                            <button
+                                type="button"
+                                class="iconButton"
+                                aria-label="Next Step"
+                                id="nextStepButton"
+                                onclick="nextAnimationStep()">
+                                &#x23ED;&#xFE0E;
+                            </button>
+                        </div>
                     </div>
                     <script>
                         const showAlgorithm = document.getElementById("showAnimationCheckbox");
@@ -118,7 +135,7 @@
 
                 <h4>Algorithm Animation</h4>
                 <p>If you want to see the algorithm in action, check the 'Show Algorithm' checkbox to see the algorithm animated as the triangulation is created. This site uses the Bowyer-Watson algorithm to create the Delaunay Triangulation. See the <a href="index.html#underlying-algorithm">homepage</a> for more information on how this algorithm works. The coloring of the triangles is done by averaging the red, green, and blue values for each pixel that falls within the triangle. The resulting average red, average blue, and average green values are used to color the entire triangle.</p>
-                
+                <p>Use the 'Algorithm Speed' slider to control the speed of the animation, and use the 'Play/Pause' button (&#x23EF;&#xFE0E;) to start and stop the animation. To walk through the animation step by step, use the 'Forward' button (&#x23ED;&#xFE0E;).</p>
             </main>
         </div>
     </div>

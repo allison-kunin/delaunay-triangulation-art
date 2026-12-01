@@ -1,50 +1,135 @@
 
+let animationPlayback = null;
 
-function playAnimation(ctx) {
+function playAnimation(ctx, startPaused = false) {
     return new Promise((resolve) => {
         const checkbox = document.getElementById("showAnimationCheckbox");
-        let timeoutId;
-        let frameId;
-        let finished = false;
 
-        function finish() {
-            if (finished) {
-                return;
-            }
+        animationPlayback = {
+            ctx,
+            resolve,
+            checkbox,
+            timerId: null,
+            isPlaying: false,
+            finished: false,
+            handleCheckboxChange: null
+        };
 
-            finished = true;
-            clearTimeout(timeoutId);
-            if (frameId !== undefined) {
-                cancelAnimationFrame(frameId);
-            }
-            checkbox.removeEventListener("change", handleCheckboxChange);
-            resolve();
-        }
-
-        function handleCheckboxChange() {
+        animationPlayback.handleCheckboxChange = () => {
             if (!checkbox.checked) {
-                finish();
+                finishAnimationPlayback();
             }
+        };
+
+        checkbox.addEventListener(
+            "change",
+            animationPlayback.handleCheckboxChange
+        );
+
+        if (!checkbox.checked) {
+            finishAnimationPlayback();
+        } else {
+            startAnimationPlayback();
         }
-
-        function nextFrame() {
-            if (!checkbox.checked || currentStep >= animationSteps.length) {
-                finish();
-                return;
-            }
-
-            renderStep(animationSteps[currentStep], ctx);
-            currentStep++;
-            const speed = document.getElementById("animationSpeedSlider").value;
-
-            timeoutId = setTimeout(() => {
-                frameId = requestAnimationFrame(nextFrame);
-            }, speed);
-        }
-
-        checkbox.addEventListener("change", handleCheckboxChange);
-        nextFrame();
     });
+}
+
+function startAnimationPlayback() {
+    if (!animationPlayback || animationPlayback.isPlaying) {
+        console.log(animationPlayback);
+        return;
+    }
+
+    animationPlayback.isPlaying = true;
+    renderCurrentAnimationStep();
+}
+
+function startAnimationFromBeginning(startPaused) {
+    const checkbox = document.getElementById("showAnimationCheckbox");
+
+    if (!checkbox.checked) {
+        checkbox.checked = true;
+        checkbox.dispatchEvent(new Event("change"));
+    }
+
+    createDelaunayTriangulation(startPaused);
+
+    if (startPaused) {
+        nextAnimationStep();
+    }
+}
+
+function pauseAnimationPlayback() {
+    if (!animationPlayback) return;
+
+    animationPlayback.isPlaying = false;
+    clearTimeout(animationPlayback.timerId);
+    animationPlayback.timerId = null;
+}
+
+function toggleAnimationPlayback() {
+    if (!animationPlayback) {
+        startAnimationFromBeginning(false);
+        return;
+    }
+
+    if (animationPlayback.isPlaying) {
+        pauseAnimationPlayback();
+    } else {
+        startAnimationPlayback();
+    }
+}
+
+function nextAnimationStep() {
+    if (!animationPlayback) {
+        startAnimationFromBeginning(true);
+        return;
+    }
+
+    pauseAnimationPlayback();
+    renderCurrentAnimationStep();
+}
+
+function renderCurrentAnimationStep() {
+    if (!animationPlayback) return;
+
+    if (currentStep >= animationSteps.length) {
+        finishAnimationPlayback();
+        return;
+    }
+
+    // currentStep is incremented within renderStep
+    renderStep(animationSteps[currentStep], animationPlayback.ctx);
+
+    if (currentStep >= animationSteps.length) {
+        finishAnimationPlayback();
+        return;
+    }
+
+    if (animationPlayback.isPlaying) {
+        const delay = Number(
+            document.getElementById("animationSpeedSlider").value
+        );
+        animationPlayback.timerId = setTimeout(
+            renderCurrentAnimationStep,
+            delay
+        );
+    }
+}
+
+function finishAnimationPlayback() {
+    if (!animationPlayback || animationPlayback.finished) return;
+
+    const playback = animationPlayback;
+    playback.finished = true;
+    clearTimeout(playback.timerId);
+    playback.checkbox.removeEventListener(
+        "change",
+        playback.handleCheckboxChange
+    );
+
+    animationPlayback = null;
+    playback.resolve();
 }
 
 let highlightedCircle = null;
@@ -86,6 +171,14 @@ function renderStep(step, ctx) {
             break;
     }
     redraw(ctx);
+    currentStep++;
+
+    if (animationPlayback && !animationPlayback.isPlaying) {
+        // the show edge step doesn't show much, so we also want to render the next step if it's a show edge step
+        if (step.type === "showEdge" && currentStep < animationSteps.length) {
+            nextAnimationStep();
+        }
+    }
 }
 
 function redraw(ctx) {
@@ -172,6 +265,10 @@ function clearAnimation() {
     animationPoints = [];
     animationTriangles = [];
     animationEdges = [];
+    animationSteps = [];
+    animationPlayback = null;
+    currentStep = 0;
+    triangles = [];
     highlightedCircle = null;
     highlightedTriangle = null;
     highlightedEdge = null;
